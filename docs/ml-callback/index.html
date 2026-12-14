@@ -1,0 +1,11 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Alpha Promo · conexão com o Mercado Livre</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:32px 16px;line-height:1.5;color:#24283B;background:#FBF7F2}
+code{display:block;word-break:break-all;background:#fff;border:1px solid #e5ddd3;border-radius:12px;padding:14px;font-size:15px}
+button{margin-top:12px;padding:12px 18px;border:0;border-radius:12px;background:#E07A62;color:#fff;font-size:16px;cursor:pointer}</style></head>
+<body><h1>Conexão com o Mercado Livre</h1>
+<div id="ok" hidden><p>Pronto! Copie o código abaixo e cole no GitHub como secret <b>ML_AUTH_CODE</b>. Ele vale por poucos minutos.</p>
+<code id="c"></code><button onclick="navigator.clipboard.writeText(document.getElementById('c').textContent);this.textContent='Copiado ✓'">Copiar código</button></div>
+<p id="erro" hidden>Não veio nenhum código. Volte e autorize o app de novo.</p>
+<script>var c=new URLSearchParams(location.search).get('code');if(c){document.getElementById('c').textContent=c;document.getElementById('ok').hidden=false}else{document.getElementById('erro').hidden=false}</script>
+</body></html>

@@ -12,7 +12,7 @@ on:
       comando:
         description: "run = automático | curate = refazer as ofertas de hoje | recurar = refazer só as que ainda não saíram | extra = ofertas extras do tema | post = publicar uma oferta agora | arte = refazer as artes de hoje"
         type: choice
-        options: [run, curate, recurar, extra, produto, post-lancamento, carrossel, comentar-antigos, eu-quero, webhook, apagar-comentarios, repostar, post, arte, reel, diag]
+        options: [run, curate, recurar, extra, produto, post-lancamento, carrossel, comentar-antigos, eu-quero, webhook, apagar-comentarios, repostar, ml-link, ml-login, post, arte, reel, diag]
         default: run
       oferta:
         description: "Número da oferta (para 'post' e 'reel') ou quantas extras (para 'extra')"
@@ -84,6 +84,7 @@ jobs:
           ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
           ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
           ML_REFRESH_TOKEN: ${{ secrets.ML_REFRESH_TOKEN }}
+          ML_AUTH_CODE: ${{ secrets.ML_AUTH_CODE }}
           AMAZON_TAG: ${{ secrets.AMAZON_TAG }}
           AMAZON_CLIENT_ID: ${{ secrets.AMAZON_CLIENT_ID }}
           AMAZON_CLIENT_SECRET: ${{ secrets.AMAZON_CLIENT_SECRET }}

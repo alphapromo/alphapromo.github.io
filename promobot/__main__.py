@@ -497,7 +497,7 @@ def main(argv=None) -> int:
                     print(f"::{nivel}::{self.format(r)}".replace("\n", " "), flush=True)
         logging.getLogger().addHandler(_Anotar())
     p = argparse.ArgumentParser(prog="promobot")
-    p.add_argument("cmd", choices=["run", "curate", "post", "brand", "site", "arte", "diag", "reel", "extra", "carrossel", "produto", "comentar-antigos", "eu-quero", "webhook", "apagar-comentarios", "repostar"], nargs="?", default="run")
+    p.add_argument("cmd", choices=["run", "curate", "post", "brand", "site", "arte", "diag", "reel", "extra", "carrossel", "produto", "comentar-antigos", "eu-quero", "webhook", "apagar-comentarios", "repostar", "ml-link", "ml-login"], nargs="?", default="run")
     p.add_argument("--slot", type=int)
     p.add_argument("--force", action="store_true")
     p.add_argument("--manter", action="store_true", help="curate: mantém as ofertas já publicadas hoje")
@@ -557,6 +557,21 @@ def main(argv=None) -> int:
         else:
             carrossel.publicar(cfg, hoje, dry_run=dry)
         site.build(hoje, now_brt().strftime("%d/%m às %Hh%M"))
+        return 0
+    if a.cmd == "ml-link":  # endereço para autorizar o app no Mercado Livre (o client_id é público)
+        _aviso("Autorize aqui: https://auth.mercadolivre.com.br/authorization?response_type=code&client_id="
+               f"{env('ML_CLIENT_ID')}&redirect_uri=https://alphapromo.github.io/ml-callback/")
+        return 0
+    if a.cmd == "ml-login":  # troca o código (secret ML_AUTH_CODE) por um token que se renova sozinho
+        import requests as _rq
+        from .secrets_store import save_secret
+        r = _rq.post("https://api.mercadolibre.com/oauth/token", headers={"Accept": "application/json"}, timeout=30, data={
+            "grant_type": "authorization_code", "client_id": env("ML_CLIENT_ID"), "client_secret": env("ML_CLIENT_SECRET"),
+            "code": env("ML_AUTH_CODE"), "redirect_uri": "https://alphapromo.github.io/ml-callback/"})
+        if r.status_code != 200:
+            raise SystemExit(f"Mercado Livre recusou o código ({r.status_code}): {r.json().get('message', '')[:200]}")
+        ok = save_secret("ML_REFRESH_TOKEN", r.json()["refresh_token"])
+        _aviso("Mercado Livre conectado com a sua conta" + (" e salvo." if ok else ", mas NÃO consegui salvar (GH_PAT)."))
         return 0
     if a.cmd == "repostar":  # --busca MLB… --rotulo "Beleza em alta" --exigir <categoria>
         repostar(cfg, hoje, a.busca.strip(), a.rotulo if a.rotulo != "Pré-venda" else "", a.exigir or "Oferta")
