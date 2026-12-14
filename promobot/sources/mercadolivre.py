@@ -186,6 +186,10 @@ def _coletar(cli: _Client, cat_id: str, cat_nome: str, raiz: str, limite: int, v
         if not p:
             continue
         bb = p.get("buy_box_winner") or {}
+        if not bb and not getattr(cli, "_mostrou", False):
+            cli._mostrou = True
+            log.warning("ML produto sem buy box %s: status=%s chaves=%s price_range=%s", pid, p.get("status"),
+                        sorted(p.keys())[:40], p.get("buy_box_winner_price_range"))
         extra = None
         if not (bb.get("price") and bb.get("original_price")):
             if not bb:  # sem buy box: pega o anúncio mais barato do produto
