@@ -55,6 +55,8 @@ class _Client:
         self.s = requests.Session()
         self.s.headers.update({"Authorization": f"Bearer {token}", "Accept": "application/json"})
         self.chamadas = 0
+        self.status: dict[int, int] = {}
+        self.exemplo_erro = ""
 
     def get(self, path: str, **params):
         for tentativa in range(3):
@@ -63,8 +65,11 @@ class _Client:
             if r.status_code == 429:
                 time.sleep(2 + tentativa * 3)
                 continue
+            self.status[r.status_code] = self.status.get(r.status_code, 0) + 1
             if r.status_code >= 400:
                 log.debug("ML %s -> %s", path, r.status_code)
+                if not self.exemplo_erro:
+                    self.exemplo_erro = f"{path} -> {r.status_code} {r.text[:200]}"
                 return None
             return r.json()
         return None
@@ -219,6 +224,8 @@ def fetch(categorias: dict[str, str], explorar: dict[str, int] | None = None) ->
         for sub_id, sub_nome in subcategorias(cli, raiz, n):
             _coletar(cli, sub_id, sub_nome, raiz, MAX_PRODUTOS_POR_SUBCATEGORIA, vistos, deals, sub=True)
     log.info("ML: %s ofertas com desconto (%s chamadas à API)", len(deals), cli.chamadas)
+    if len(deals) < 10:
+        log.warning("ML: só %s ofertas. Respostas da API: %s. Exemplo de erro: %s", len(deals), cli.status, cli.exemplo_erro)
     return deals
 
 
